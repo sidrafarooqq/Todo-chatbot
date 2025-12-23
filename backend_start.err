@@ -1,0 +1,71 @@
+INFO:     Started server process [10596]
+INFO:     Waiting for application startup.
+select pg_catalog.version()
+[raw sql] ()
+select current_schema()
+[raw sql] ()
+show standard_conforming_strings
+[raw sql] ()
+BEGIN (implicit)
+SELECT pg_catalog.pg_class.relname 
+FROM pg_catalog.pg_class JOIN pg_catalog.pg_namespace ON pg_catalog.pg_namespace.oid = pg_catalog.pg_class.relnamespace 
+WHERE pg_catalog.pg_class.relname = $1::VARCHAR AND pg_catalog.pg_class.relkind = ANY (ARRAY[$2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::VARCHAR, $6::VARCHAR]) AND pg_catalog.pg_table_is_visible(pg_catalog.pg_class.oid) AND pg_catalog.pg_namespace.nspname != $7::VARCHAR
+[generated in 0.00137s] ('users', 'r', 'p', 'f', 'v', 'm', 'pg_catalog')
+SELECT pg_catalog.pg_class.relname 
+FROM pg_catalog.pg_class JOIN pg_catalog.pg_namespace ON pg_catalog.pg_namespace.oid = pg_catalog.pg_class.relnamespace 
+WHERE pg_catalog.pg_class.relname = $1::VARCHAR AND pg_catalog.pg_class.relkind = ANY (ARRAY[$2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::VARCHAR, $6::VARCHAR]) AND pg_catalog.pg_table_is_visible(pg_catalog.pg_class.oid) AND pg_catalog.pg_namespace.nspname != $7::VARCHAR
+[cached since 1.236s ago] ('todos', 'r', 'p', 'f', 'v', 'm', 'pg_catalog')
+SELECT pg_catalog.pg_class.relname 
+FROM pg_catalog.pg_class JOIN pg_catalog.pg_namespace ON pg_catalog.pg_namespace.oid = pg_catalog.pg_class.relnamespace 
+WHERE pg_catalog.pg_class.relname = $1::VARCHAR AND pg_catalog.pg_class.relkind = ANY (ARRAY[$2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::VARCHAR, $6::VARCHAR]) AND pg_catalog.pg_table_is_visible(pg_catalog.pg_class.oid) AND pg_catalog.pg_namespace.nspname != $7::VARCHAR
+[cached since 1.552s ago] ('conversations', 'r', 'p', 'f', 'v', 'm', 'pg_catalog')
+
+CREATE TABLE users (
+	email VARCHAR NOT NULL, 
+	name VARCHAR, 
+	id UUID NOT NULL, 
+	hashed_password VARCHAR NOT NULL, 
+	PRIMARY KEY (id)
+)
+
+
+[no key 0.00071s] ()
+CREATE UNIQUE INDEX ix_users_email ON users (email)
+[no key 0.00089s] ()
+CREATE INDEX ix_users_id ON users (id)
+[no key 0.00071s] ()
+
+CREATE TABLE todos (
+	title VARCHAR NOT NULL, 
+	description VARCHAR, 
+	status VARCHAR NOT NULL, 
+	id UUID NOT NULL, 
+	user_id UUID NOT NULL, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(user_id) REFERENCES users (id)
+)
+
+
+[no key 0.00089s] ()
+CREATE INDEX ix_todos_id ON todos (id)
+[no key 0.00102s] ()
+
+CREATE TABLE conversations (
+	id UUID NOT NULL, 
+	created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL, 
+	updated_at TIMESTAMP WITHOUT TIME ZONE, 
+	user_id UUID NOT NULL, 
+	messages JSON, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(user_id) REFERENCES users (id)
+)
+
+
+[no key 0.00093s] ()
+CREATE INDEX ix_conversations_id ON conversations (id)
+[no key 0.00079s] ()
+COMMIT
+INFO:     Application startup complete.
+ERROR:    [Errno 10048] error while attempting to bind on address ('127.0.0.1', 8000): [winerror 10048] only one usage of each socket address (protocol/network address/port) is normally permitted
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
